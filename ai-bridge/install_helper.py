@@ -21,18 +21,18 @@ from pathlib import Path
 from typing import Any
 
 SHORTCUT_NAME = "Shenkong- 桌宠"
-USER_DATA_NAMES = {
+# 用户数据只应保护程序根目录的运行时配置，绝不按文件名误伤子目录里
+# Unity Addressables 的 StreamingAssets/aa/settings.json（缺失会导致语言包加载失败）。
+ROOT_USER_DATA_NAMES = {
     "settings.json",
     "AI_prompt.txt",
-    "debug.log",
-    "output_log.txt",
-    "Player.log",
     "save.json",
     "Saves",
     "Persistent",
     "Local Storage",
     "userData",
 }
+LOG_NAMES = {"debug.log", "output_log.txt", "Player.log"}
 
 
 def detect_platform() -> str:
@@ -83,6 +83,9 @@ def required_files(platform: str) -> list[str]:
             "MateEngineX.exe",
             "UnityPlayer.dll",
             "MateEngineX_Data/sharedassets0.assets",
+            "MateEngineX_Data/StreamingAssets/aa/settings.json",
+            "MateEngineX_Data/StreamingAssets/aa/catalog.bin",
+            "MateEngineX_Data/StreamingAssets/aa/StandaloneWindows64/localization-string-tables-chinese(simplified)(zh)_assets_all.bundle",
             "MateEngineX_Data/StreamingAssets/CustomAvatars/DuckCat.vrm",
             "MateEngineX_Data/StreamingAssets/CustomAvatars/Thumbnails/DuckCat_thumb.png",
         ]
@@ -90,6 +93,9 @@ def required_files(platform: str) -> list[str]:
         return [
             "MateEngineX.app/Contents/MacOS/MateEngineX",
             "MateEngineX.app/Contents/Info.plist",
+            "MateEngineX.app/Contents/Resources/Data/StreamingAssets/aa/settings.json",
+            "MateEngineX.app/Contents/Resources/Data/StreamingAssets/aa/catalog.bin",
+            "MateEngineX.app/Contents/Resources/Data/StreamingAssets/aa/StandaloneOSX/localization-string-tables-chinese(simplified)(zh)_assets_all.bundle",
             "MateEngineX.app/Contents/Resources/Data/StreamingAssets/CustomAvatars/DuckCat.vrm",
             "MateEngineX.app/Contents/Resources/Data/StreamingAssets/CustomAvatars/Thumbnails/DuckCat_thumb.png",
         ]
@@ -184,8 +190,20 @@ Write-Output $lnk
     return {"ok": False, "error": f"Shortcut creation unsupported on {platform}"}
 
 
-def _ignore_user_data(directory: Path, names: list[str]) -> set[str]:
-    return {n for n in names if n in USER_DATA_NAMES}
+def _ignore_user_data(root: Path):
+    """Return a copytree ignore callback that protects only top-level user files."""
+
+    def _ignore(directory: str, names: list[str]) -> set[str]:
+        try:
+            is_root = Path(directory).resolve() == root.resolve()
+        except OSError:
+            is_root = False
+        ignored = set(LOG_NAMES)
+        if is_root:
+            ignored |= ROOT_USER_DATA_NAMES
+        return {n for n in names if n in ignored}
+
+    return _ignore
 
 
 def install(
@@ -207,7 +225,7 @@ def install(
 
     target.mkdir(parents=True, exist_ok=True)
     try:
-        shutil.copytree(src_app, target, dirs_exist_ok=True, ignore=_ignore_user_data)
+        shutil.copytree(src_app, target, dirs_exist_ok=True, ignore=_ignore_user_data(src_app))
     except OSError as exc:
         return {"ok": False, "error": f"Copy failed: {exc}"}
 
