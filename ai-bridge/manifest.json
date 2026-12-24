@@ -1,0 +1,114 @@
+{
+  "schema": "shenkong-pet-manifest/v2",
+  "name": "Shenkong- MateEngineX-Custom AllInOne (DuckCat Edition)",
+  "description": "Windows 64-bit and macOS portable desktop pet with 15 built-in VRM avatars (祁煜QQ人 replaced by DuckCat / 小鸭猫猫) and an AI integration bridge for Doubao, WorkBuddy, GPT/OpenAI and other OpenAI-compatible services.",
+  "platforms": ["win-x64", "macos"],
+  "model_replacement": {
+    "removed": "祁煜QQ人.vrm",
+    "added": "DuckCat.vrm",
+    "thumbnail": "DuckCat_thumb.png",
+    "vrm_title": "小鸭猫猫",
+    "replaced_in": [
+      "App-Windows-Portable/MateEngineX_Data/StreamingAssets/CustomAvatars/",
+      "App-macOS-Portable/MateEngineX.app/Contents/Resources/Data/StreamingAssets/CustomAvatars/"
+    ]
+  },
+  "entry": {
+    "windows": {
+      "executable": "App-Windows-Portable/MateEngineX.exe",
+      "working_directory": "App-Windows-Portable",
+      "data_dir": "App-Windows-Portable/MateEngineX_Data",
+      "multi_instance_args": "--instance {0} --savefile \"{1}\" --datadir \"{2}\""
+    },
+    "macos": {
+      "executable": "App-macOS-Portable/MateEngineX.app/Contents/MacOS/MateEngineX",
+      "app_bundle": "App-macOS-Portable/MateEngineX.app",
+      "data_dir": "App-macOS-Portable/MateEngineX.app/Contents/Resources/Data",
+      "quarantine_note": "Remove com.apple.quarantine with: xattr -rd com.apple.quarantine <install_dir>"
+    }
+  },
+  "install": {
+    "repo_url": "https://github.com/xuxx2026/Shenkong-.git",
+    "zipball_url": "https://codeload.github.com/xuxx2026/Shenkong-/zip/refs/heads/main",
+    "shortcut_name": "Shenkong- 桌宠",
+    "default_target_windows": "%LOCALAPPDATA%\\Programs\\Shenkong-",
+    "default_target_macos": "~/Applications/Shenkong-",
+    "one_command_windows": "powershell -ExecutionPolicy Bypass -File install.ps1 -Launch",
+    "one_command_macos": "bash install.sh --launch",
+    "python_installer": "python ai-bridge/setup.py --platform <windows|macos> --launch",
+    "idempotent": true,
+    "preserves_user_data": ["settings.json", "AI_prompt.txt", "save files", "logs"],
+    "mcp_tools": ["pet_install", "pet_create_shortcut", "pet_verify"]
+  },
+  "verify": {
+    "command_windows": "python ai-bridge/install_helper.py verify --platform windows",
+    "command_macos": "python3 ai-bridge/install_helper.py verify --platform macos",
+    "criteria": [
+      "executable exists",
+      "all required Unity assets exist",
+      "15 VRM avatars present and DuckCat.vrm included",
+      "desktop shortcut exists",
+      "pet process stays alive after launch"
+    ]
+  },
+  "capabilities": [
+    "desktop_pet_vrm_pmx",
+    "vmd_dance_player",
+    "local_llm_qwen2_5_1_5b",
+    "cloud_ai_openai_groq_claude",
+    "custom_persona_prompt",
+    "openai_compatible_proxy",
+    "mcp_tool_server",
+    "one_command_install_and_shortcut"
+  ],
+  "builtin_ai": {
+    "local": {
+      "manager": "StreamingAssets/LLMManager.json",
+      "model": "Qwen 2.5 1.5B (LLMUnity)",
+      "download_on_start": false
+    },
+    "cloud_providers": [
+      { "id": "openai", "base_url": "https://api.openai.com/v1", "ui": "Settings > AI > OpenAI" },
+      { "id": "groq", "base_url": "https://api.groq.com/openai/v1", "ui": "Settings > AI > Groq" },
+      { "id": "claude", "base_url": "https://api.anthropic.com/v1", "ui": "Settings > AI > Claude" }
+    ],
+    "custom_base_url_in_ui": false
+  },
+  "ai_integrations": {
+    "gpt_openai": {
+      "mode": "native",
+      "steps": ["Launch the pet", "Open Settings > AI > OpenAI", "Paste OpenAI API key and select a model"]
+    },
+    "doubao_ark": {
+      "mode": "openai_compatible_proxy",
+      "presets": "ai-bridge/configs/providers.example.json",
+      "gateway": "python ai-bridge/openai_compatible_proxy.py --upstream-base https://ark.cn-beijing.volces.com/api/v3 --upstream-key <ARK_API_KEY> --upstream-model <ENDPOINT_ID> --port 17890",
+      "note": "Built-in UI has a hardcoded OpenAI base URL; use the local gateway or a custom-base-url community Mod."
+    },
+    "workbuddy": {
+      "mode": "skill_and_mcp",
+      "skill": "ai-bridge/SKILL.md",
+      "mcp_server": "python ai-bridge/mcp_server.py --root <repo_or_install_root>"
+    },
+    "other_mcp_clients": {
+      "mode": "mcp_stdio",
+      "command": "python",
+      "args": ["ai-bridge/mcp_server.py", "--root", "<repo_or_install_root>"]
+    }
+  },
+  "config_files": {
+    "llm_manager": "StreamingAssets/LLMManager.json",
+    "persona_prompt": "AI_prompt.txt",
+    "settings": "settings.json / settings_instance{0}.json (created at runtime; API keys are protected by DPAPI/Keychain)"
+  },
+  "content_dirs": {
+    "custom_avatars": "StreamingAssets/CustomAvatars",
+    "thumbnails": "StreamingAssets/CustomAvatars/Thumbnails",
+    "custom_dances": "StreamingAssets/CustomDances"
+  },
+  "license": {
+    "program": "MateEngine Pro License v2.1 / AGPL (see LICENSE.md)",
+    "bridge": "MIT (files under ai-bridge/ only)",
+    "commercial_use": "prohibited for the original program and assets"
+  }
+}

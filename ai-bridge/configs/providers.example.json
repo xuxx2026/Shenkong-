@@ -1,0 +1,45 @@
+{
+  "_note": "复制本文件为 local.json 后填入自己的密钥；local.json 已被 .gitignore 排除，切勿提交密钥到 GitHub。",
+  "proxy": {
+    "host": "127.0.0.1",
+    "port": 17890,
+    "request_timeout_seconds": 120
+  },
+  "providers": {
+    "doubao_ark": {
+      "label": "豆包（火山方舟 Ark，OpenAI 兼容）",
+      "upstream_base": "https://ark.cn-beijing.volces.com/api/v3",
+      "upstream_key_env": "ARK_API_KEY",
+      "upstream_model": "doubao-seed-1-6-250615",
+      "pet_setup": "将 OpenAI Base URL 通过自定义端点 Mod 或本地转发指向 http://127.0.0.1:17890/v1"
+    },
+    "openai_gpt": {
+      "label": "GPT / OpenAI（桌宠原生支持）",
+      "upstream_base": "https://api.openai.com/v1",
+      "upstream_key_env": "OPENAI_API_KEY",
+      "upstream_model": "gpt-4o-mini",
+      "pet_setup": "Settings > AI > OpenAI 直接填入 API Key 即可，无需代理"
+    },
+    "workbuddy": {
+      "label": "WorkBuddy 本地兼容端点",
+      "upstream_base": "http://127.0.0.1:8080/v1",
+      "upstream_key_env": "WORKBUDDY_API_KEY",
+      "upstream_model": "local-model",
+      "pet_setup": "按 WorkBuddy 实际开放端口与模型名修改后，通过 ai-bridge/SKILL.md 或 mcp_server.py 对接"
+    },
+    "deepseek": {
+      "label": "DeepSeek",
+      "upstream_base": "https://api.deepseek.com/v1",
+      "upstream_key_env": "DEEPSEEK_API_KEY",
+      "upstream_model": "deepseek-chat",
+      "pet_setup": "通过本地 OpenAI 兼容网关或自定义端点 Mod 使用"
+    },
+    "ollama": {
+      "label": "Ollama 本地模型",
+      "upstream_base": "http://127.0.0.1:11434/v1",
+      "upstream_key_env": "",
+      "upstream_model": "qwen2.5:3b",
+      "pet_setup": "无需 API Key，网关可留空 key"
+    }
+  }
+}
