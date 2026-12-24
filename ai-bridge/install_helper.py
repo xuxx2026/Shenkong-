@@ -224,6 +224,17 @@ def install(
                     p.chmod(mode | stat.S_IXUSR | stat.S_IXGRP | stat.S_IXOTH)
                 except OSError:
                     pass
+        if platform == "macos":
+            # 原始 zip 在 Windows 下打包，可能丢失 Mach-O 可执行位，安装时补齐
+            for p in [executable(target, platform)] + list(
+                (target / "MateEngineX.app" / "Contents" / "Frameworks").glob("*")
+                if (target / "MateEngineX.app" / "Contents" / "Frameworks").is_dir() else []
+            ):
+                if p.is_file():
+                    try:
+                        p.chmod(p.stat().st_mode | stat.S_IXUSR | stat.S_IXGRP | stat.S_IXOTH)
+                    except OSError:
+                        pass
 
     report: dict[str, Any] = {
         "ok": True,
