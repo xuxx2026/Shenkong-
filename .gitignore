@@ -3,7 +3,5 @@ __pycache__/
 ai-bridge/configs/local.json
 *.log
 install-info.json
-settings.json
-settings_instance*.json
 AI_prompt.txt
 .DS_Store
